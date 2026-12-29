@@ -13,4 +13,5 @@ $r.vision test
 $r.errors valid
 $r.final run
 $r.export
+$r.chart
 uv run -q pytest -q

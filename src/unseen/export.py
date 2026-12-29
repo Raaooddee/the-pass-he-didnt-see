@@ -19,8 +19,16 @@ def weights(M):
     return dict(arrive=f(M.arrive), fwd=f(M.fwd), agn=f(M.agn))
 
 
+def upright(quad):
+    """Show the camera side at the bottom of the map, so picture and map agree. The model is symmetric left to right, so its answers do not change."""
+    side = np.array([1.0, 1.0 if quad[[0, 3], 1].mean() > quad[[1, 2], 1].mean() else -1.0])
+    quad = quad * side
+    turn = quad[:, 0] @ np.roll(quad[:, 1], -1) - quad[:, 1] @ np.roll(quad[:, 0], -1)
+    return (quad if turn > 0 else quad[::-1]), side  # corners run top left, bottom left, bottom right, top right
+
+
 def tracked(rng):
-    """Six moments from development matches, chosen by rule rather than by eye: clear and right, clear and wrong, refused."""
+    """Moments from development matches, chosen by rule rather than by eye: clear and right, clear and wrong, refused."""
     P = [p for p in pickle.load(open(WORK / "passes_dfl.pkl", "rb")) if p["match"] in DFL_DEV and len(p["xy"]) == 22 and p["mate"].sum() == 11]
     need, out = {"sure": 2, "wrong": 1, "unsure": 3}, []
     tau = json.load(open(OUT / "frozen.json"))["confidence_needed"]
@@ -45,7 +53,8 @@ def tracked(rng):
             continue
         need[kind] -= 1
         order = [me, *a, *o]
-        out.append(dict(kind=kind, sgn=int(sgn), quad=r1(quad * sgn), pos=r1(q["xy"][order]), mate=[int(q["mate"][k]) for k in order], hidden=r1(q["xy"][~vis]), hiddenMate=[int(v) for v in q["mate"][~vis]],
+        quad, side = upright(quad * sgn)
+        out.append(dict(kind=kind, sgn=int(sgn), quad=r1(quad), pos=r1(q["xy"][order] * side), mate=[int(q["mate"][k]) for k in order], hidden=r1(q["xy"][~vis] * side), hiddenMate=[int(v) for v in q["mate"][~vis]],
                         played=order.index(q["target"]), arrived=bool(q["ok"]), noisy=False))
         if not sum(need.values()):
             break

@@ -39,3 +39,10 @@ def test_every_scene_shows_the_state_it_is_named_for():
 def test_browser_refuses_a_collapsed_team_split():
     out = js("""const s=[0,0],A=Array.from({length:14},(_,i)=>[i,5]);const q=[[-60,40],[-60,-40],[60,-40],[60,40]];const w=E.worlds(s,A,[[5,5]],q,1,true);console.log(JSON.stringify([w.unreadable,Math.max(...w.share)]))""")
     assert out == [True, 0]
+
+
+def test_picture_and_map_are_the_same_way_round():
+    for S in json.load(open(ROOT / "site/data.json"))["scenes"]:
+        q = np.array(S["quad"])
+        assert q[[0, 3], 1].mean() > q[[1, 2], 1].mean(), "camera side is at the bottom"
+        assert q[:, 0] @ np.roll(q[:, 1], -1) - q[:, 1] @ np.roll(q[:, 0], -1) > 0, "not mirrored"

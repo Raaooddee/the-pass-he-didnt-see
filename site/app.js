@@ -1,7 +1,7 @@
 import { makeEngine } from "./engine.js";
 const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
 const el = (t, a = {}, ...kids) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
-const pct = v => Math.round(v * 100) + "%", per100 = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1);
+const pct = v => Math.round(v * 100) + "%", per100 = v => { const t = Math.abs(v * 100).toFixed(1); return (t === "0.0" ? "" : v > 0 ? "+" : "−") + t; };
 const D = await (await fetch("data.json")).json(), E = makeEngine(D);
 let S, pos, sel = 0, reveal = false, moved = false, last;
 
@@ -56,14 +56,16 @@ function draw() {
   if (S.played != null && !moved) m.append(el("line", { x1: mx(pos[0]), y1: my(pos[0]), x2: mx(pos[S.played]), y2: my(pos[S.played]), stroke: "var(--gold)", "stroke-width": 0.6, "stroke-dasharray": "0.4 1.1", "stroke-linecap": "round" }));
   if (reveal) S.hidden.forEach((p, k) => m.append(el("circle", { cx: mx(p), cy: my(p), r: 1.5, fill: "none", stroke: S.hiddenMate[k] ? "var(--own)" : "var(--opp)", "stroke-width": 0.4, "stroke-dasharray": "0.8 0.6" })));
   if (t && t.id < 0) m.append(el("line", { x1: mx(pos[0]), y1: my(pos[0]), x2: mx(t.at), y2: my(t.at), stroke: "var(--own)", "stroke-width": 0.6, "stroke-dasharray": "2 1" }));
+  const big = m.clientWidth < 420 ? 1.45 : 1;
   pos.forEach((p, i) => {
-    const g = el("g", { class: "man", tabindex: 0, role: "button", "aria-label": `${i === 0 ? "Player on the ball" : S.mate[i] ? "Team-mate " + i : "Opponent"} at ${Math.round(p[0])}, ${Math.round(p[1])}. Arrow keys move.`, transform: `translate(${mx(p)} ${my(p)})` });
-    g.append(el("circle", { r: 3.2, fill: "transparent" }));
+    const g = el("g", { class: "man", tabindex: 0, role: "button", "aria-label": `${i === 0 ? "Player on the ball" : S.mate[i] ? "Team-mate " + i : "Opponent"} at ${Math.round(p[0])}, ${Math.round(p[1])}. Arrow keys move.`, transform: `translate(${mx(p)} ${my(p)}) scale(${big})` });
+    g.append(el("circle", { r: big > 1 ? 4.6 : 3.2, fill: "transparent" }));
     g.append(S.mate[i] ? el("circle", { r: 1.75, fill: "var(--own)", stroke: "#fff", "stroke-width": 0.35 }) : el("rect", { x: -1.55, y: -1.55, width: 3.1, height: 3.1, rx: 0.5, fill: "var(--opp)", stroke: "#fff", "stroke-width": 0.35 }));
     if (i === 0) g.append(el("circle", { r: 0.75, fill: "#fff" }));
     else if (S.mate[i]) { const x = el("text", { "text-anchor": "middle", y: 0.75, "font-size": 2.1, "font-weight": 700, fill: "#fff" }); x.textContent = i; g.append(x); }
     g.dataset.i = i; m.append(g);
   });
+  m.append(m.querySelector('[data-i="0"]')); // the player on the ball stays on top
   const box = $("say"), who = i => i > 0 ? "player " + i : "someone off camera";
   box.className = ok ? "say" : "say no";
   const o = r.opts[0], alt = r.opts.slice().sort((a, b) => b.ev - a.ev)[0];
@@ -123,15 +125,17 @@ function load(i) {
   [...$("scenes").children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
   $("reveal").hidden = !S.hidden.length; $("reveal").setAttribute("aria-pressed", false);
   $("shotcap").textContent = S.img ? `Real frame from a fan video. An open detector found the people. Pitch points, teams and the ball were set by hand${S.added ? `, and ${S.added} hidden opponent was added` : ""}, because my automatic map failed on this angle. Video: FCUFAN, CC BY 3.0, cropped, drawn on.`
-    : "Drawing, not video: a real passing moment from open tracking data, seen through a real camera view. Dotted gold is the pass that was played.";
+    : "Drawing, not video: a real passing moment from open tracking data, seen through a real camera view, some mirrored so the camera sits at the bottom. Dotted gold is the pass that was played.";
   draw();
 }
 const m = $("map");
 m.addEventListener("pointerdown", e => {
   const g = e.target.closest(".man"); if (!g) return;
-  e.preventDefault(); sel = +g.dataset.i; m.setPointerCapture(e.pointerId);
+  const at = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.getScreenCTM().inverse()); return [q.x, -q.y]; }, c = at(e);
+  sel = pos.reduce((b, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(pos[b][0] - c[0], pos[b][1] - c[1]) ? i : b, 0); // touch areas overlap: take the nearest
+  e.preventDefault(); m.setPointerCapture(e.pointerId);
   let raf = 0;
-  const mv = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.getScreenCTM().inverse()); pos[sel] = [Math.max(-52.5, Math.min(52.5, q.x)), Math.max(-34, Math.min(34, -q.y))]; moved = true; if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  const mv = ev => { const q = at(ev); pos[sel] = [Math.max(-52.5, Math.min(52.5, q[0])), Math.max(-34, Math.min(34, q[1]))]; moved = true; if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
   const up = () => { m.removeEventListener("pointermove", mv); m.removeEventListener("pointerup", up); m.removeEventListener("pointercancel", up); };
   m.addEventListener("pointermove", mv); m.addEventListener("pointerup", up); m.addEventListener("pointercancel", up);
 });
@@ -146,11 +150,11 @@ $("reveal").onclick = () => { reveal = !reveal; $("reveal").setAttribute("aria-p
 const F = D.final;
 if (F) {
   const T = F.trust, r = x => `${pct(x.range95[0])} to ${pct(x.range95[1])}`;
-  $("answer").textContent = `From one TV picture, the "best pass" matches the full-pitch answer only ${pct(T.tv.value)} of the time. When the AI may stay silent and speaks on ${pct(T.coverage.value)} of passes, that rises to ${pct(T.answered.value)}.`;
+  $("answer").textContent = `From one simulated TV picture, the "best pass" matches the full-pitch answer only ${pct(T.tv.value)} of the time. If the AI may stay silent, it speaks on ${pct(T.coverage.value)} of passes and matches ${pct(T.answered.value)} of the time.`;
   $("trustp").textContent = `I took ${T.tv.n.toLocaleString("en")} real passes from four matches where every player was tracked, hid everyone a TV camera would miss, and added the mistakes my vision step really makes. Then I asked if the best pass stayed the same.`;
-  bars($("chart"), [["Everyone visible", 1, null], ["Camera cuts players off", T.camera_only.value, T.camera_only.range95], ["Vision mistakes only", T.mistakes_only.value, T.mistakes_only.range95], ["Real TV: both", T.tv.value, T.tv.range95], [`May refuse (answers ${pct(T.coverage.value)})`, T.answered.value, T.answered.range95]]);
+  const charts = () => { bars($("chart"), [["Everyone visible", 1, null], ["Camera cuts players off", T.camera_only.value, T.camera_only.range95], ["Vision mistakes only", T.mistakes_only.value, T.mistakes_only.range95], ["Simulated TV: both", T.tv.value, T.tv.range95], ["Both, may refuse", T.answered.value, T.answered.range95]]); curve($("curve"), T.curve); };
+  charts(); let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; charts(); draw(); } });
   $("nop").textContent = `The AI answers only when one pass wins in at least ${pct(D.tau)} of the full pictures that could be true. A simpler rule, the gap between the top two passes, does worse: ${pct(T.rival.value)} right on a similar share. But if the AI had to answer every time, the simple rule would be better, as the right end of the chart shows.`;
-  curve($("curve"), T.curve);
   const P = F.pass_model, V = F.vision, G = F.pipeline;
   const rows = [["Player position error (median, unseen matches)", `${V.error_median_m.toFixed(2)} m`], ["Players found", pct(V.found)], ["Put on the right team", pct(V.team_right)], ["Ball found within 2 m", pct(V.ball_found_within_2m)],
     ["Whole path right on real pictures, one tap on the ball", `${pct(G.one_tap.right.value)} (${r(G.one_tap.right)})`], ["Whole path right, fully automatic", `${pct(G.automatic.right.value)} (${r(G.automatic.right)})`],
@@ -158,7 +162,7 @@ if (F) {
   $("facts").replaceChildren(...rows.map(a => { const tr = document.createElement("tr"); a.forEach(v => tr.append(Object.assign(document.createElement("td"), { textContent: v }))); return tr; }));
 }
 function bars(box, rows) {
-  const W = 760, H = rows.length * 46 + 34, x0 = 210, s = v => x0 + v * (W - x0 - 60), v = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r[0]}: ${pct(r[1])}`).join("; ") });
+  const W = Math.min(760, box.clientWidth), H = rows.length * 46 + 34, x0 = W < 500 ? 150 : 210, s = v => x0 + v * (W - x0 - (W < 500 ? 22 : 60)), v = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": rows.map(r => `${r[0]}: ${pct(r[1])}`).join("; ") });
   [0, .25, .5, .75, 1].forEach(t => { const l = el("text", { x: s(t), y: H - 6, "text-anchor": "middle", class: "q" }); l.textContent = pct(t); v.append(el("line", { x1: s(t), x2: s(t), y1: 4, y2: H - 26, stroke: "var(--rule)" }), l); });
   rows.forEach(([n, q, c], i) => {
     const y = i * 46 + 12, a = el("text", { x: 0, y: y + 17 }), b = el("text", { x: (c ? s(c[1]) : s(q)) + 9, y: y + 17, "font-weight": 600 }), w = s(q) - x0; a.textContent = n; b.textContent = q === 1 ? "" : pct(q);
@@ -166,17 +170,17 @@ function bars(box, rows) {
     bar.append(el("title", {}, `${n}: ${pct(q)}${c ? `, 95% range ${pct(c[0])} to ${pct(c[1])}` : ""}`));
     v.append(a, bar); if (c) v.append(el("line", { x1: s(c[0]), x2: s(c[1]), y1: y + 12, y2: y + 12, stroke: "var(--ink)", "stroke-width": 2 })); v.append(b);
   });
-  box.replaceChildren(v, Object.assign(document.createElement("p"), { className: "soft", textContent: "Share of passes where the best team-mate stays the same. Dark lines are 95% ranges." }));
+  box.replaceChildren(v, Object.assign(document.createElement("p"), { className: "soft", textContent: "Share of passes where the best team-mate stays the same. Dark lines are 95% ranges. In the last row the AI speaks on only the passes it is sure about." }));
 }
 function curve(box, C) {
-  const W = 760, H = 300, x = v => 50 + v * 610, y = v => 256 - v * 240, v = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Accuracy falls as the AI answers more passes" });
-  [0, .25, .5, .75, 1].forEach(t => { const a = el("text", { x: 42, y: y(t) + 4, "text-anchor": "end", class: "q" }), b = el("text", { x: x(t), y: 276, "text-anchor": "middle", class: "q" }); a.textContent = b.textContent = pct(t); v.append(el("line", { x1: 50, x2: 660, y1: y(t), y2: y(t), stroke: "var(--rule)" }), a, b); });
-  [["rival", "var(--opp)", "Simple gap rule", 24], ["answered", "var(--own)", "Imagined worlds", -14]].forEach(([k, c, n, d]) => {
+  const W = Math.min(760, box.clientWidth), H = 300, R = W - 100, x = v => 50 + v * R, y = v => 256 - v * 240, v = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Accuracy falls as the AI answers more passes" });
+  [0, .25, .5, .75, 1].forEach(t => { const a = el("text", { x: 42, y: y(t) + 4, "text-anchor": "end", class: "q" }), b = el("text", { x: x(t), y: 276, "text-anchor": "middle", class: "q" }); a.textContent = b.textContent = pct(t); v.append(el("line", { x1: 50, x2: 50 + R, y1: y(t), y2: y(t), stroke: "var(--rule)" }), a, b); });
+  [["rival", "var(--opp)", "Simple gap rule", 44], ["answered", "var(--own)", "Imagined worlds", -14]].forEach(([k, c, n, d]) => {
     v.append(el("path", { d: "M" + C.map(p => x(p.coverage) + " " + y(p[k])).join("L"), fill: "none", stroke: c, "stroke-width": 2 }));
     C.forEach(p => { const h = el("circle", { cx: x(p.coverage), cy: y(p[k]), r: 9, fill: "transparent" }); h.append(el("title", {}, `${n}: answers ${pct(p.coverage)}, right ${pct(p[k])}`)); v.append(el("circle", { cx: x(p.coverage), cy: y(p[k]), r: 3, fill: c }), h); });
-    const q = C[5], t = el("text", { x: x(q.coverage) + 8, y: y(q[k]) + d }); t.textContent = n; v.append(t);
+    const q = C[k === "rival" ? 2 : 5], t = el("text", { x: x(q.coverage) + 8, y: y(q[k]) + d }); t.textContent = n; v.append(t);
   });
-  const l = el("text", { x: 355, y: 296, "text-anchor": "middle", class: "q" }); l.textContent = "Share of passes answered"; v.append(l);
+  const l = el("text", { x: 50 + R / 2, y: 296, "text-anchor": "middle", class: "q" }); l.textContent = "Share of passes answered"; v.append(l);
   box.replaceChildren(v, Object.assign(document.createElement("p"), { className: "soft", textContent: "Height is the share of answers that match the full-pitch best pass." }));
 }
 const LI = ["The camera and the mistakes are simulated on top of tracked matches. On real pictures nobody knows where the off-camera players are, so that part can't be checked directly.",
