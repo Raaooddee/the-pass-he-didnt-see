@@ -1,0 +1,15 @@
+{
+ "moments": 107,
+ "mapped": 105,
+ "clips": 56,
+ "matches": 3,
+ "players": 1630,
+ "error_median_m": 0.6085760331950802,
+ "error_p90_m": 1.7939319688110482,
+ "shared_part": 0.47913162963503175,
+ "found": 0.8785276073619632,
+ "team_right": 0.8690303907380608,
+ "extra_per_picture": 1.8095238095238095,
+ "extra_that_are_officials": 0.3904761904761905,
+ "ball_found_within_2m": 0.4380952380952381
+}

@@ -1,0 +1,8 @@
+{
+ "confidence_needed": 0.625,
+ "margin_rival": 0.004088441195373963,
+ "dev_always": 0.3696872493985565,
+ "dev_answered": 0.691699604743083,
+ "dev_coverage": 0.2028869286287089,
+ "dev_rival": 0.56
+}

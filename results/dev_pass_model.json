@@ -1,0 +1,36 @@
+{
+ "ladder": {
+  "average rate": {
+   "logloss": 0.4394038741501801,
+   "ece": 0.02475915809360183,
+   "minus_geometry": 0.1286546851244635,
+   "se": 0.0040871639601162
+  },
+  "distance only": {
+   "logloss": 0.4179584492210743,
+   "ece": 0.03146898806150909,
+   "minus_geometry": 0.10692099839362945,
+   "se": 0.003093444143654956
+  },
+  "geometry logistic": {
+   "logloss": 0.31102234382903576,
+   "ece": 0.009474731317742919,
+   "minus_geometry": 0.0,
+   "se": 0.0
+  },
+  "boosted trees": {
+   "logloss": 0.30923462707756166,
+   "ece": 0.009944014700242145,
+   "minus_geometry": -0.0019242074779405817,
+   "se": 0.0016022122699590816
+  }
+ },
+ "kept": "geometry logistic",
+ "passes": 11481,
+ "matches": 14,
+ "threat": {
+  "shots": 367,
+  "goals": 44,
+  "spells": 13347
+ }
+}
