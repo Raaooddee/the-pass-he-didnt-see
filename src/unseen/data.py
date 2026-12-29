@@ -14,7 +14,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK, RAW = ROOT / "data/work", ROOT / "data/raw"
-SC = sorted(p.name[3:-4] for p in WORK.glob("sc_*.npz"))
+SC = """1874553 1886347 1899585 1925299 1927964 1953632 1959846 1986691 1996435 1996436
+        2006229 2006363 2007448 2007721 2010085 2011166 2013725 2015213 2016236 2017461""".split()
 DFL = ["J03WMX", "J03WN1", "J03WOH", "J03WOY", "J03WPY", "J03WQQ", "J03WR9"]
 
 

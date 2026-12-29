@@ -1,0 +1,80 @@
+{
+ "note": "Exploratory: run after the locked test. None of this changed the locked result.",
+ "seeds": [
+  {
+   "always": 0.4172,
+   "answered": 0.7602,
+   "coverage": 0.183
+  },
+  {
+   "always": 0.4302,
+   "answered": 0.7333,
+   "coverage": 0.2019
+  },
+  {
+   "always": 0.4038,
+   "answered": 0.7438,
+   "coverage": 0.181
+  }
+ ],
+ "zoom": {
+  "1.0": {
+   "always": 0.326,
+   "answered": 0.7273,
+   "coverage": 0.1371
+  },
+  "1.1": {
+   "always": 0.3759,
+   "answered": 0.7695,
+   "coverage": 0.173
+  },
+  "1.35": {
+   "always": 0.4402,
+   "answered": 0.7136,
+   "coverage": 0.1949
+  }
+ },
+ "other_model": {
+  "two_models_agree": 0.6077,
+  "best_pass_median_chance": 0.628,
+  "best_pass_median_metres": 25.2
+ },
+ "who_gets_answers": {
+  "answered_when_best_on_screen": 0.272,
+  "answered_when_best_off_screen": 0.0401,
+  "always_when_best_on_screen": 0.6867,
+  "by_third": {
+   "own": {
+    "n": 650,
+    "always": 0.242,
+    "coverage": 0.085,
+    "answered": 0.545
+   },
+   "middle": {
+    "n": 1026,
+    "always": 0.423,
+    "coverage": 0.174,
+    "answered": 0.749
+   },
+   "attacking": {
+    "n": 330,
+    "always": 0.673,
+    "coverage": 0.367,
+    "answered": 0.835
+   }
+  },
+  "clear_favourites": {
+   "share": 0.315,
+   "always": 0.5617
+  },
+  "confidence_plus_naive_pick": 0.7549,
+  "match_level_range95_t": [
+   0.358,
+   0.455
+  ],
+  "answered_match_range95_t": [
+   0.709,
+   0.786
+  ]
+ }
+}

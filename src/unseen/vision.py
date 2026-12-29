@@ -73,7 +73,10 @@ class Eyes:
         kp, ln = complete_keypoints(kp[0], ln[0], w=960, h=540, normalize=True)
         cam = FramebyFrameCalib(iwidth=im.shape[1], iheight=im.shape[0], denormalize=True)
         cam.update(kp, ln)
-        r = cam.heuristic_voting(refine_lines=True)
+        try:
+            r = cam.heuristic_voting(refine_lines=True)
+        except cv2.error:  # too few pitch lines to solve for a camera
+            r = None
         if not r:
             return None, np.inf
         c = r["cam_params"]
