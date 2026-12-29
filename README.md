@@ -1,6 +1,6 @@
 # The Pass He Didn't See
 
-**How often can you trust a "best pass" worked out from a TV picture? About 4 times in 10. An AI that is allowed to say "I can't see enough" gets that to 3 in 4, but only by staying silent on 82% of passes.**
+**How often can you trust a "best pass" worked out from a TV picture? In my simulated TV test, about 4 times in 10. An AI that is allowed to say "I can't see enough" gets that to 3 in 4, but only by staying silent on 82% of passes.**
 
 [Try it: drag the players and watch the answer change](https://raaooddee.github.io/the-pass-he-didnt-see/) · [Report](REPORT.md) · [Written before the test](PREREGISTRATION.md) · [Decisions](DECISIONS.md)
 
